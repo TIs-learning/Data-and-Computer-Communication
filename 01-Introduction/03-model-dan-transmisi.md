@@ -137,4 +137,4 @@ Subbab 1.3 di buku sebenarnya adalah "trailer" untuk seluruh Bagian Dua (*Data C
 2. Sinyal selalu berubah akibat gangguan di media (`s(t) → r(t)`), sehingga sistem digital (email) melakukan koreksi agar `m' = m`, sedangkan telepon analog tidak.
 3. **Fiber optik** (kapasitas raksasa, sulit disadap) dan **Wireless** (mobilitas) adalah pendorong utama media transmisi, sementara **Multiplexing** dan **Compression** adalah kunci menghemat biaya jalur.
 
-[← Sebelumnya: 02. Dasar Komunikasi Data](./02-dasar-komunikasi-data.md) | [Selanjutnya: 04. Mengenal Jaringan →](./04-mengenal-jaringan.md)
+[← Sebelumnya: 02. Dasar Komunikasi Data](./02-dasar-komunikasi-data.md) | [Selanjutnya: 04. Mengenal Jaringan →](./04-jaringan-lan-wan.md)
