@@ -147,4 +147,4 @@ flowchart TB
 2. Koneksi pengguna melintasi rantai **CPE → Local Loop → CO/POP → ISP → NSP/Backbone**, dengan pertukaran trafik antar-penyedia lewat **Private Peering** atau **NAP**.
 3. Konfigurasi jaringan nyata menyatukan **Core/Edge Router** di *IP backbone* dengan **ATM WAN + Firewall** (perusahaan besar), **Ethernet LAN** (bisnis kecil), **Wi-Fi/DSL** (rumahan), dan **jaringan seluler**.
 
-[← Sebelumnya: 06. Tugas Komunikasi](./06-tugas-komunikasi.md) | [Selanjutnya: 08. Catatan Kritis & Mini-Lab →](./08-catatan-kritis-dan-minilab.md)
+[← Sebelumnya: 06. Tugas Komunikasi](./06-tugas-komunikasi.md) | [Selanjutnya: 08. Catatan Kritis & Mini-Lab →](./08-catatan-dan-mini-lab.md)
