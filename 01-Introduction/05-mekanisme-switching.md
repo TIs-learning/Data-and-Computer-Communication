@@ -112,4 +112,4 @@ flowchart LR
 2. **Frame Relay** (pakai *frames* ukuran bebas) dan **ATM** (pakai *cells* ukuran tetap + kanal virtual) lahir untuk memangkas *overhead* kontrol error agar kecepatan WAN melonjak.
 3. Di jaringan modern, peran *Frame Relay* dan *ATM* kini berangsur digantikan oleh **Gigabit Ethernet** dan **IP**.
 
-[← Sebelumnya: 04. Mengenal Jaringan](./04-mengenal-jaringan.md) | [Selanjutnya: 06. Tugas Komunikasi →](./06-tugas-komunikasi.md)
+[← Sebelumnya: 04. Mengenal Jaringan](./04-mengenal-jaringan.md) | [Selanjutnya: 06. Tugas Komunikasi →](./06-communications-tasks.md)
