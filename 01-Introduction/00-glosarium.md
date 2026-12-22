@@ -206,4 +206,4 @@
 
 ---
 
-[← Kembali ke Indeks Bab 1](./README.md) | [Selanjutnya: 01. Tren & Kebutuhan Jaringan →](./01-tren-dan-kebutuhan.md)
+[← Kembali ke Indeks Bab 1](./README.md) | [Selanjutnya: 01. Tren & Kebutuhan Jaringan →](./01-tren-dan-convergence.md)
