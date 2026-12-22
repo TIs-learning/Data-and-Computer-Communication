@@ -128,4 +128,4 @@ flowchart LR
 2. Komunikasi data wajib punya **5 komponen**: *Message, Sender, Receiver, Transmission Medium*, dan **Protocol** (aturan main bersama).
 3. Arah aliran data terbagi menjadi **Simplex** (1 arah), **Half-duplex** (2 arah bergantian), dan **Full-duplex** (2 arah bersamaan).
 
-[← Sebelumnya: 01. Tren & Convergence](./01-tren-dan-convergence.md) | [Selanjutnya: 03. Model Komunikasi & Transmisi →](./03-model-komunikasi-dan-transmisi.md)
+[← Sebelumnya: 01. Tren & Convergence](./01-tren-dan-convergence.md) | [Selanjutnya: 03. Model Komunikasi & Transmisi →](./03-model-dan-transmisi.md)
