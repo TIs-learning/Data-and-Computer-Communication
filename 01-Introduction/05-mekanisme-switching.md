@@ -1,148 +1,115 @@
 [← Kembali ke Indeks Bab 1](./README.md)
 
-# 04. Mengenal Jaringan: Perangkat, Koneksi, LAN, WAN, & Internetwork
+# 05. Mekanisme Switching: Circuit, Packet, Frame Relay, & ATM
 
 > [!NOTE]
-> **Bayangkan seperti ini:** Kalau hanya 2 rumah yang mau saling kirim surat, cukup tarik 1 tali langsung. Tapi kalau ada ribuan rumah di berbagai kota, tidak mungkin semuanya tarik tali ke semua orang—kita butuh **jalan komplek (LAN)**, **persimpangan (Switch & Router)**, dan **jalan tol antar-kota (WAN)**.
+> **Bayangkan seperti ini:** Kamu mau mengirim barang dari Jakarta ke Surabaya. Ada dua cara: **sewa 1 lajur jalan tol khusus yang ditutup untuk orang lain** (lancar tanpa macet, tapi rugi saat kamu berhenti) atau **pecah barang jadi banyak kardus kecil** yang ikut truk ekspedisi bareng kiriman orang lain (jauh lebih hemat dan jalanan tidak pernah kosong percuma).
 
 ---
 
-## Gambaran Visual: Bagaimana Semua Bagian Jaringan Menyatu (*Internetwork*)
+## Gambaran Visual: Circuit Switching vs. Packet Switching
 
-Saat ini sangat jarang ada LAN atau WAN yang berdiri sendirian. Gambar di bawah menunjukkan bagaimana dua jaringan kantor di kota berbeda disatukan menjadi sebuah **[Internetwork](./00-glosarium.md#internetwork)** (*private internet*):
+Di jaringan [WAN](./00-glosarium.md#wan), data melintasi banyak titik perantara (*switching nodes*). Perbedaan mendasar kedua cara memindahkan data terlihat jelas di alur berikut:
 
 ```mermaid
 flowchart LR
-    subgraph A["LAN Kantor Kota A"]
-        direction TB
-        H1["Host (PC 1)"] --- SW1["Switch"]
-        H2["Host (PC 2)"] --- SW1
+    subgraph CS["a. Circuit Switching (1 Jalur Khusus Dipesan Penuh)"]
+        direction LR
+        A1["Pengirim"] === N1["Node 1"] === N2["Node 2"] === B1["Penerima"]
     end
-    SW1 --- R1["Router R1"]
-    R1 ===|"Point-to-Point WAN<br/>(Sewa dari Telko)"| R2["Router R2"]
-    R2 --- SW2["Switch"]
-    subgraph B["LAN Kantor Kota B"]
-        direction TB
-        SW2 --- H3["Host (PC 3)"]
-        SW2 --- H4["Host (Server)"]
+    subgraph PS["b. Packet Switching (Pecah Jadi Paket & Beda Rute)"]
+        direction LR
+        A2["Pengirim"] -->|"Paket 1, 2"| P1["Router Atas"] --> B2["Penerima"]
+        A2 -->|"Paket 3, 4"| P2["Router Bawah"] --> B2
     end
 ```
 
 ---
 
-## 1. Apa Itu Jaringan & Siapa Saja "Penghuninya"?
+## 1. Circuit Switching (Jalur Khusus)
 
-**Jaringan (*network*)** adalah interkoneksi dari sekumpulan perangkat yang mampu saling berkomunikasi. Di dalam sebuah jaringan, perangkatnya terbagi menjadi dua peran utama:
+Pada **[Circuit Switching](./00-glosarium.md#circuit-switching)**, jaringan membangun satu **jalur komunikasi khusus (*dedicated path / circuit*)** antara pengirim dan penerima melalui *node-node* jaringan selama percakapan berlangsung.
 
-* **[Host](./00-glosarium.md#host) (*End System*):** Perangkat ujung yang menjadi sumber atau tujuan data—seperti komputer besar, *desktop*, laptop, *workstation*, ponsel, hingga sistem keamanan (kamera CCTV/DVR).
-* **Perangkat Penghubung (*Connecting Devices*):** Perangkat yang membangun dan mengatur jalannya koneksi antar-perangkat:
-  * **[Switch](./00-glosarium.md#switch):** Menghubungkan perangkat-perangkat secara bersamaan di dalam satu jaringan lokal yang sama.
-  * **[Router](./00-glosarium.md#router):** Menghubungkan satu jaringan ke jaringan lain.
-  * **[Modem](./00-glosarium.md#modem) (*Modulator-Demodulator*):** Mengubah bentuk data/sinyal agar cocok melewati media transmisi.
-
-<details>
-<summary>Fakta skala global & konsep Integration (Buku Stallings 1.4)</summary>
-
-* **Jumlah perangkat melampaui jumlah manusia:** Diperkirakan pengguna Internet naik dari ~2 miliar (2011) ke 3 miliar (2016), tetapi jumlah perangkat terhubung (termasuk koneksi *machine-to-machine*) melonjak dari ~7 miliar menjadi **lebih dari 20 miliar perangkat**, karena satu orang memakai beberapa perangkat sekaligus.
-* **Ledakan trafik IP global:** Total trafik tahunan melonjak dari **372 exabytes** (372 × 2<sup>60</sup> byte) menjadi **1,3 zettabytes** (1,3 × 2<sup>70</sup> byte)—memaksa protokol dan perangkat *switching* terus berevolusi.
-* **Integration:** Kemajuan *LAN switch* melahirkan kemampuan menangani **suara, data, gambar, dan video secara bersamaan** di satu jaringan (misalnya sebuah laporan teks yang langsung disertai komentar suara, grafik presentasi, dan video pendek). Namun, mengirim layanan gambar/video lintas kota menuntut kapasitas WAN yang besar dan sistem *switching* yang sanggup mengimbangi kecepatan kabel fiber/nirkabel.
-
-</details>
+* **Cara kerja:** Jalur tersebut berupa rangkaian sambungan fisik yang saling terhubung, dengan satu kanal logis yang dipesan khusus pada setiap sambungannya. Tugas *switch* hanya mengaktifkan jalur saat koneksi dimulai dan menonaktifkannya saat selesai.
+* **Kelebihan:** Begitu jalur aktif, data langsung mengalir kontinu secepat mungkin dan diteruskan di tiap *node* tanpa penundaan (*without delay*).
+* **Kekurangan:** Terjadi **pemborosan [Bandwidth](./00-glosarium.md#bandwidth)** (*bandwidth wastage*). Meski kedua pihak sedang diam dan tidak mengirim data apa pun, kapasitas jalur yang sudah dipesan tetap menganggur dan tidak bisa dipakai orang lain.
+* **Contoh klasik:** Jaringan telepon konvensional (termasuk telepon koin zaman dulu—mau bicara atau diam, jalur dan koin tetap terpakai penuh).
 
 ---
 
-## 2. Tipe Koneksi (*Type of Connections*)
+## 2. Packet Switching (Pecah Jadi Paket)
 
-Agar komunikasi bisa terjadi, dua perangkat atau lebih harus terhubung pada jalur (*link*) yang sama di waktu yang sama. Ada dua cara menghubungkannya:
+Pada **[Packet Switching](./00-glosarium.md#packet-switching)**, sistem **tidak perlu memesan** kapasitas jalur secara khusus di awal. Sebagai gantinya, data dipecah menjadi potongan-potongan kecil yang mandiri, disebut **[Paket](./00-glosarium.md#paket)** (*packets*).
+
+* **Bergerak mandiri:** Alih-alih aliran data yang menyambung terus-menerus, komunikasi terjadi lewat pertukaran paket-paket individual (misal paket 1, 2, 3, 4). Tiap paket berjalan secara independen dan bahkan bisa melewati rute yang berbeda-beda menuju tujuan.
+* **Mekanisme [Store-and-Forward](./00-glosarium.md#store-and-forward):** Setiap [Router](./00-glosarium.md#router) di tengah jaringan memiliki antrean (*queue*). Saat satu paket tiba, *router* menerima seluruh isi paketnya dulu, menyimpannya sebentar (*store*), lalu meneruskannya (*forward*) ke *node* berikutnya.
+* **Kenapa cocok untuk komputer?** Trafik komputer bersifat *bursty* (meledak sebentar saat memuat halaman atau mengirim file, lalu diam lama saat pengguna membaca). Celah kosong di antara paketmu bisa langsung dimanfaatkan oleh paket milik pengguna lain sehingga tidak ada kapasitas yang terbuang.
+* **Contoh utama:** Komunikasi antar-komputer dan jaringan Internet.
+
+---
+
+## 3. Perbandingan Circuit Switching vs. Packet Switching
+
+| Aspek | Circuit Switching | Packet Switching |
+| :--- | :--- | :--- |
+| **Jalur Fisik** | Ada jalur fisik khusus antara sumber dan tujuan. | Tidak ada jalur fisik khusus yang didedikasikan. |
+| **Rute Data** | Semua data/paket melewati jalur yang sama persis. | Tiap paket bergerak secara independen (bisa lewat rute berbeda). |
+| **Reservasi Bandwidth** | Memesan (*reserve*) seluruh *bandwidth* di awal. | Tidak memesan *bandwidth* di awal. |
+| **Efisiensi Bandwidth** | Terjadi pemborosan (*bandwidth wastage*). | Tidak ada pemborosan *bandwidth*. |
+| **Store-and-Forward** | Tidak mendukung *store-and-forward*. | Mendukung transmisi *store-and-forward*. |
+
+---
+
+## 4. Evolusi Teknologi WAN: Frame Relay & ATM *(Buku Stallings 1.4)*
+
+**Kenapa *Packet Switching* generasi awal perlu berevolusi?**
+*Packet switching* awal dibuat saat jalur transmisi jarak jauh masih sering mengalami error. Akibatnya, sistem menumpuk banyak **[Overhead](./00-glosarium.md#overhead)**—berupa bit tambahan dan pemrosesan berulang di tiap *node* tengah—untuk mendeteksi dan memperbaiki error. Ketika kualitas kabel modern makin andal (tingkat error sangat rendah), pengecekan berulang di tengah jalan justru tidak perlu dan membuang banyak kapasitas.
+
+Dari masalah *overhead* itulah lahir dua evolusi WAN penting:
 
 ```mermaid
 flowchart LR
-    subgraph P2P["a. Point-to-Point (Eksklusif 1-ke-1)"]
-        direction LR
-        S1["Station A"] ===|"1 Link khusus"| S2["Station B"]
-    end
-    subgraph MP["b. Multipoint (1 Link dipakai bersama)"]
-        direction LR
-        MF["Mainframe / AP"] --- TAP((Link Bersama))
-        TAP --- M1["Station 1"]
-        TAP --- M2["Station 2"]
-        TAP --- M3["Station 3"]
-    end
+    A["Packet Switching Awal<br/>(~64 kbps, overhead besar)"] -->|"Pangkas cek error di tengah<br/>(pakai frames ukuran bebas)"| B["Frame Relay<br/>(hingga ~2 Mbps)"]
+    B -->|"Pakai cells ukuran kecil & tetap<br/>+ kanal virtual stabil"| C["ATM / Cell Relay<br/>(puluhan Mbps – Gbps)"]
+    C -->|"Digantikan standar<br/>era modern"| D["Gigabit Ethernet & IP"]
 ```
 
-| Tipe Koneksi | Cara Kerja & Analogi Pipa Air | Contoh Nyata |
-| :--- | :--- | :--- |
-| **Point-to-point** | 1 jalur khusus hanya untuk **2 perangkat**. Seperti 1 pipa langsung dari tangki ke 1 keran—kapasitas penuh tanpa rebutan. | Kabel Ethernet dari PC ke *port switch*, *remote* ke TV, kabel USB/HDMI, jalur sewaan WAN antar-kantor. |
-| **Multipoint** | 1 jalur **dibagi bersama** oleh lebih dari 2 perangkat (baik dibagi kapasitasnya maupun dibagi giliran waktunya). Seperti 1 pipa utama yang bercabang ke banyak keran. | **Wi-Fi** di rumah/kampus (banyak HP berbagi 1 kanal udara), LAN kabel bersama zaman dulu, *mainframe* ke banyak terminal. |
+### A. [Frame Relay](./00-glosarium.md#frame-relay)
+* **Ide utamanya:** Memangkas hampir seluruh *overhead* kontrol error di *node-node* perantara dan menyerahkan pengecekan error ke perangkat ujung (*end systems*).
+* **Ukuran paket:** Menggunakan paket berukuran **variabel** (tidak tetap) yang disebut ***frames***.
+* **Dampak:** Jika *packet switching* awal dirancang di kisaran **64 kbps**, *Frame Relay* sanggup beroperasi efisien hingga **2 Mbps**.
 
----
+### B. [ATM](./00-glosarium.md#atm) (*Asynchronous Transfer Mode* / *Cell Relay*)
+* **Puncak evolusi dua dunia:** ATM bisa dipandang sebagai penerus *Frame Relay* sekaligus evolusi dari *Circuit Switching*.
+* **Ukuran paket tetap:** Jika *Frame Relay* memakai *frames* berukuran bebas, ATM memakai paket kecil berukuran **tetap** yang disebut ***cells***. Ukuran yang seragam ini memangkas *overhead* pemrosesan lebih jauh lagi sehingga mampu melaju di kecepatan **puluhan/ratusan Mbps hingga Gbps**.
+* **Rasa *Circuit Switching* di atas *Packet Switching*:** Jika *circuit switching* hanya menyediakan sirkuit dengan laju data kaku, ATM mampu mendefinisikan banyak **kanal virtual (*virtual channels*)** yang laju datanya ditentukan secara dinamis sesuai permintaan—cukup efisien untuk menghadirkan laju data konstan meski memakai teknik *packet switching*.
 
-## 3. Mengenal LAN, WAN, & Wireless Networks
-
-### A. Local Area Network ([LAN](./00-glosarium.md#lan))
-Jaringan berskala kecil yang menghubungkan beberapa *host* di dalam satu kantor, gedung, atau area kampus (bisa sesederhana 2 PC + 1 printer di rumah, sampai satu perusahaan penuh).
-
-* **Evolusi bentuk fisik:**
-  * *Masa lalu:* Memakai satu kabel utama bersama (*common cable*) dengan konsep *multipoint* (tiap komputer menempel lewat *cable tap*).
-  * *Masa kini:* Dominan memakai **Switched LAN** (khususnya *Switched Ethernet* 100 Mbps – 100 Gbps, satu *switch* atau beberapa *switch* saling terhubung) dan **Wireless LAN (Wi-Fi)**.
-* **Pengalamatan di LAN:** Setiap *host* punya identitas/alamat unik. Setiap [Paket](./00-glosarium.md#paket) yang dikirim di dalam LAN wajib membawa dua alamat sekaligus: **alamat pengirim** (*source*) dan **alamat tujuan** (*destination*).
-* **2 Konsekuensi karena LAN dimiliki sendiri oleh organisasi:**
-  1. Perlu **investasi modal (*capital investment*)** cukup besar di awal untuk pembelian dan perawatan perangkat (berbeda dengan WAN yang sifatnya menyewa).
-  2. **Tanggung jawab manajemen jaringan** sepenuhnya berada di tangan pengguna/organisasi itu sendiri.
-
-### B. Wide Area Network ([WAN](./00-glosarium.md#wan))
-Jaringan berskala geografis sangat luas (kota, provinsi, negara, hingga seluruh dunia) yang biasanya melintasi area publik (*public right-of-ways*) dan memanfaatkan jalur sewaan dari perusahaan telekomunikasi (*common carriers*).
-
-* **Point-to-point WAN:** Menghubungkan dua perangkat/jaringan secara langsung melalui media transmisi (kabel atau udara).
-* **Switched WAN:** Memiliki lebih dari dua ujung dan tersusun dari sekumpulan *switching node* yang saling terhubung—inilah tulang punggung ([Backbone](./00-glosarium.md#backbone)) komunikasi global saat ini. *Node-node* perantara ini **tidak peduli dengan isi datanya**; tugas mereka murni memindahkan data dari satu *node* ke *node* berikutnya hingga tiba di tujuan.
-
-*(Bagaimana cara *node-node* WAN memindahkan data—pakai *Circuit Switching*, *Packet Switching*, *Frame Relay*, atau *ATM*—dibahas khusus di file [05. Mekanisme Switching](./05-mekanisme-switching.md).)*
-
-### C. Perbandingan Utama LAN vs. WAN
-
-| Aspek | Local Area Network (LAN) | Wide Area Network (WAN) |
-| :--- | :--- | :--- |
-| **Cakupan Area** | Terbatas: satu kantor, gedung, atau kampus. | Sangat luas: kota, negara bagian, negara, hingga dunia. |
-| **Yang Dihubungkan** | Menghubungkan ***host*** (PC, laptop, printer, *server*). | Menghubungkan **perangkat penghubung** (*switch, router, modem*). |
-| **Kepemilikan** | Umumnya dimiliki dan dikelola pribadi oleh organisasi penggunanya. | Umumnya dibangun dan dioperasikan perusahaan telekomunikasi, lalu disewa organisasi pengguna. |
-| **Kecepatan Internal** | Umumnya jauh lebih cepat. | Umumnya lebih rendah dibanding kecepatan internal LAN. |
-
-### D. Wireless Networks (Jaringan Nirkabel)
-Teknologi nirkabel digunakan baik di skala lokal (**Wi-Fi LAN**) maupun skala luas (jaringan suara dan data seluler). Dua keunggulan utamanya dibandingkan jaringan kabel adalah **mobilitas** (bebas berpindah tempat) serta **kemudahan instalasi dan konfigurasi**.
-
----
-
-## 4. Internetwork (*Private Internet*)
-
-Ketika dua jaringan atau lebih dihubungkan satu sama lain, gabungan tersebut membentuk **internetwork** (atau disebut **internet** dengan huruf `i` kecil).
-
-* **Contoh kasus:** Sebuah perusahaan punya kantor di **Kota A** (memiliki LAN sendiri) dan **Kota B** (memiliki LAN sendiri). Agar karyawan kedua kantor bisa saling bertukar data, perusahaan menyewa satu jalur *point-to-point WAN* dari perusahaan telekomunikasi, lalu menyambungkan LAN Kota A dan LAN Kota B melalui **Router R1** dan **Router R2**.
-* Gabungan `LAN Kota A + Router R1 + WAN + Router R2 + LAN Kota B` inilah yang disebut **internetwork** atau ***private internet*** (milik internal perusahaan, bukan Internet publik).
+> [!TIP]
+> **Status di era sekarang:** Meskipun ATM dan sebagian *Frame Relay* masih dipakai di beberapa infrastruktur lama, keduanya secara bertahap telah digantikan oleh layanan berbasis **Gigabit Ethernet** dan **Internet Protocol (IP)**.
 
 ---
 
 > [!WARNING]
-> **Tiga hal yang paling sering tertukar di topik ini:**
-> * **Switch vs. Router:** *Switch* menghubungkan perangkat di **dalam satu jaringan (LAN)**; *Router* menghubungkan **satu jaringan ke jaringan lain** (misalnya LAN ke WAN).
-> * **Kabel LAN modern itu *Point-to-point*, sedangkan Wi-Fi itu *Multipoint*:** Pada LAN modern dengan *switch*, tiap PC punya 1 kabel pribadi ke *port switch* (*point-to-point*). Sebaliknya, pada Wi-Fi, semua HP dan laptop di ruangan berbagi 1 medium gelombang radio yang sama (*multipoint*), sehingga terasa melambat saat dipakai ramai-ramai.
-> * **internet vs. Internet:** Huruf `i` kecil merujuk pada **gabungan 2 jaringan atau lebih** (seperti *private internet* antar-kantor di atas); huruf `I` besar merujuk pada jaringan publik global sedunia (dibahas di file 07).
+> **Dua hal yang sering bikin salah kaprah di topik ini:**
+> * **Telepon koin vs. kabel *hotline* permanen:** Telepon koin termasuk *circuit switching* karena jalurnya dibangun sementara selama panggilan lalu dilepas lagi oleh *switch*. Jika dua ruangan disambung satu kabel permanen tanpa pernah diputus-sambung ke pihak lain, itu jalur khusus permanen (*dedicated point-to-point*), bukan *switching*.
+> * **"Paket terselip" di *Packet Switching* bukan otomatis penyadapan:** Di jalur bersama, paketmu memang berjalan berselang-seling dengan paket pengguna lain secara normal (dan tidak akan tertukar karena tiap paket punya label alamat). Yang berbahaya adalah serangan siber seperti ***Packet Sniffing*** (mengintip pasif) dan ***Packet Injection / Spoofing*** (menyisipkan paket palsu secara aktif).
 
 <details>
 <summary>Cek Pertanyaan</summary>
 
-1. **Sebuah kampus ingin menghubungkan 40 komputer di satu laboratorium agar bisa saling berbagi file dengan cepat. Jaringan jenis apa yang dibangun, dan perangkat penghubung utamanya *Switch* atau *Router*?**
-   * **Jawab:** **LAN** (*Local Area Network*), dan perangkat penghubung utamanya adalah **Switch** karena semua *host* berada dalam satu jaringan lokal yang sama.
+1. **Kenapa *Frame Relay* bisa jauh lebih cepat dibanding *packet switching* generasi awal padahal sama-sama memecah data jadi potongan?**
+   * **Jawab:** Karena *Frame Relay* memangkas sebagian besar *overhead* pengecekan error di *node* perantara (memanfaatkan kualitas kabel modern yang jarang error) dan menyerahkan pemeriksaan error ke perangkat ujung.
 
-2. **Kenapa kecepatan Wi-Fi di kafe sering terasa melambat drastis saat banyak pengunjung *streaming* video bersamaan?**
-   * **Jawab:** Karena Wi-Fi menggunakan tipe koneksi **Multipoint**—semua perangkat berbagi kapasitas dari satu medium gelombang radio yang sama.
+2. **Apa perbedaan fisik paling mencolok antara potongan data pada *Frame Relay* dan pada *ATM*?**
+   * **Jawab:** *Frame Relay* memakai potongan data berukuran **variabel** (*frames*), sedangkan *ATM* memakai potongan data kecil berukuran **tetap** (*cells*).
 
 </details>
 
 ---
 
 **3 Hal Wajib Ingat:**
-1. Jaringan tersusun dari **Host** (perangkat ujung) dan **Connecting Devices** (*Switch* di dalam jaringan, *Router* antar-jaringan, *Modem* pengubah sinyal) yang terhubung secara **Point-to-point** atau **Multipoint**.
-2. **LAN** berskala kecil, cepat, dan dimiliki/dikelola sendiri; **WAN** berskala luas, menghubungkan perangkat jaringan, dan umumnya disewa dari perusahaan telekomunikasi.
-3. Menghubungkan dua atau lebih jaringan (misalnya dua LAN kantor lewat jalur WAN dan *router*) membentuk **Internetwork** (*private internet*).
+1. **Circuit Switching** memesan 1 jalur khusus penuh (tanpa *delay*, tapi boros *bandwidth*); **Packet Switching** memecah data jadi paket mandiri dengan mekanisme **store-and-forward** (hemat *bandwidth*, standar Internet).
+2. **Frame Relay** (pakai *frames* ukuran bebas) dan **ATM** (pakai *cells* ukuran tetap + kanal virtual) lahir untuk memangkas *overhead* kontrol error agar kecepatan WAN melonjak.
+3. Di jaringan modern, peran *Frame Relay* dan *ATM* kini berangsur digantikan oleh **Gigabit Ethernet** dan **IP**.
 
-[← Sebelumnya: 03. Model Komunikasi & Transmisi](./03-model-komunikasi-dan-transmisi.md) | [Selanjutnya: 05. Mekanisme Switching →](./05-mekanisme-switching.md)
+[← Sebelumnya: 04. Mengenal Jaringan](./04-mengenal-jaringan.md) | [Selanjutnya: 06. Tugas Komunikasi →](./06-tugas-komunikasi.md)
